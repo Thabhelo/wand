@@ -1,6 +1,6 @@
 # Wand 0.13.2
 
-Unreleased. Build number to be set by the Mac release workflow input; the published build is [0.13.1, build 34](RELEASE_0_13_1.md). Apple silicon and macOS 26 or later.
+Published as build 37; superseded by [0.13.3, build 38](RELEASE_0_13_3.md). Apple silicon and macOS 26 or later.
 
 ## Why
 

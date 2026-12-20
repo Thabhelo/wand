@@ -1,12 +1,12 @@
 # Wand status
 
-Updated **November 10, 2026**. This is the current status page; dated acceptance records describe the exact build and path tested, not a rolling claim that every action was retested.
+Updated for **Wand 0.13.3, build 38**. This is the current status page; dated acceptance records describe the exact build and path tested, not a rolling claim that every action was retested.
 
 ## Shipped
 
 | Component | Current state |
 | --- | --- |
-| Mac app | **0.13.1, build 34**, Apple-silicon/macOS 26+ public beta; owner Developer ID signing and Apple notarization verified. Direct download, not a Mac App Store listing. |
+| Mac app | **0.13.3, build 38**, Apple-silicon/macOS 26+ public beta; owner Developer ID signing and Apple notarization verified. Direct download, not a Mac App Store listing. |
 | Website and dashboard | Live at [getwand.app](https://getwand.app) and [app.getwand.app](https://app.getwand.app), with the [Wand blog](https://getwand.app/blog/). |
 | Backend | Cloudflare Workers, D1 and per-device Durable Objects at `api.getwand.app`; Firebase sign-in with Google or with a confirmed email and password. Python/FastAPI is the reference implementation only. |
 | Pairing | Connect in Wand → sign in → approve the Mac. The setup link carries the code; manual code entry is a fallback. |
@@ -17,6 +17,8 @@ Updated **November 10, 2026**. This is the current status page; dated acceptance
 | Muse connection | **Native connection made October 5.** Muse authorized through Wand OAuth with the registered client, callback and resource, and the owner's session reports passing native tests of discovery, status, audio, apps, URLs and desktop observation and input. This is a connection from the owner's own Muse account, not Meta's directory approval. [Evidence and what is owner-reported](FIREBASE_CONNECTIONS.md#native-muse-connection-october-5). |
 
 ## Latest verified changes
+
+- Read/connection reliability release: published signed and notarized **0.13.3, build 38**, with bounded native status/app discovery, Core Audio volume reads, bounded playback helper and a WebSocket send watchdog. Relay message processing recovers after a rejected handler. All 64 Swift, 73 relay and 68 website tests passed. A live native probe passed 22 reads (slowest 0.373 seconds). Public download checksum and Gatekeeper verification passed. These fix reproduced failure paths; the historical customer logs alone cannot establish the OS/network cause of each old failure. [Release evidence](RELEASE_0_13_3.md).
 
 - November 10, 7:21 p.m. America/Chicago: the portal confirms **3/3 requirements completed** with no open task. Business verification remains **Approved**, the owner-submitted data questionnaire is **Completed**, and technical details were submitted and are **In review**. No review-team reply was present. The expired proof was renewed through Create new challenge; relay dashboard deployment `ec29fd65` replaced only the proof token and expiry. The public API URL displayed the exact new 79-byte proof, and Muse confirmed host verification. A fresh OAuth sign-in test passed using the previously authorized status-only scope, then Submit returned “Credentials submitted.” No reviewer was given access to the owner's Mac, no questionnaire declarations were changed, and no messages were sent. The new proof expires November 11 at 7:19 p.m. Central. This completes submission requirements, not Meta directory approval. The November 9 entries below are historical troubleshooting evidence.
 

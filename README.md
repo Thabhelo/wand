@@ -4,7 +4,7 @@
 
 ## Current status
 
-**Public beta: Wand 0.13.1, build 34**, signed with the owner's Developer ID and notarized by Apple. [Download Wand](https://getwand.app/download/) for Apple silicon and macOS 26+. The [website](https://getwand.app), [dashboard](https://app.getwand.app) and [relay](https://api.getwand.app/healthz) are live. Google and confirmed email/password sign-in, pairing and remote web controls work.
+**Public beta: Wand 0.13.3, build 38**, signed with the owner's Developer ID and notarized by Apple. [Download Wand](https://getwand.app/download/) for Apple silicon and macOS 26+. The [website](https://getwand.app), [dashboard](https://app.getwand.app) and [relay](https://api.getwand.app/healthz) are live. Google and confirmed email/password sign-in, pairing and remote web controls work.
 
 The owner submitted the Muse connector application on **September 24, 2026**; it is awaiting review. Muse has used Wand through the web controls and, since October 5, through a native OAuth connection from the owner's Muse account. Meta's directory approval is separate. [Native action test evidence](docs/NATIVE_MUSE_ACCEPTANCE.md) distinguishes independently verified results from owner-confirmed passes.
 
