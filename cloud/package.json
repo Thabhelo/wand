@@ -13,10 +13,10 @@
     "jose": "^6.1.0"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "latest",
+    "@cloudflare/vitest-plugin": "^1.13.0",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "vitest": "^4.1.0",
-    "wrangler": "^4.135.0"
+    "wrangler": "^4.176.0"
   }
 }
