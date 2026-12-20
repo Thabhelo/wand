@@ -11,6 +11,7 @@ public enum AppInventory {
         public let running: Bool
         let url: URL
     }
+    private static let discovery = BoundedRead<[Entry]>()
     @MainActor private static var cached: [Entry] = []
     @MainActor private static var cachedAt = Date.distantPast
     public static func ordered(_ entries: [Entry]) -> [Entry] {
@@ -26,8 +27,17 @@ public enum AppInventory {
             guard app.activationPolicy == .regular, let id = app.bundleIdentifier, let url = app.bundleURL, AppTargetPolicy.allows(url) else { return nil }
             return Entry(name: app.localizedName ?? id, bundleID: id, lastOpened: app.launchDate, running: true, url: url)
         }
-        let entries = await Task.detached(priority: .userInitiated) { discover(running: running) }.value
-        cached = entries; cachedAt = Date(); return entries
+        let entries = await discovery.read(timeout: .seconds(3)) {
+            let found = discover(running: running)
+            await MainActor.run { cached = found; cachedAt = Date() }
+            return found
+        }
+        if let entries { return entries }
+        // A stale Spotlight index or unavailable volume must not block other commands.
+        // Preserve the last catalog and overlay the current running apps.
+        var fallback = Dictionary(cached.map { ($0.bundleID, $0) }, uniquingKeysWith: { _, last in last })
+        for app in running { fallback[app.bundleID] = app }
+        return ordered(Array(fallback.values))
     }
     private static func discover(running: [Entry]) -> [Entry] {
         var urls = Set(running.map(\.url))

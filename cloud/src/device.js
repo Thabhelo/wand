@@ -42,7 +42,13 @@ export class Device extends DurableObject{
  audit(c,outcome){this.sql.exec('INSERT INTO audit VALUES(?,?,?,?,?,?,?,?,?,?)',id(),c.id,c.user_id,this.did(),c.action,'{"redacted":true}',outcome,c.ip,c.client_id,Date.now())}
  finish(c,status,error=null,data){if(!['dispatched','delivered'].includes(c.status))return;this.sql.exec('UPDATE commands SET status=?,error=? WHERE id=?',status,error,c.id);this.audit(c,error||status);if(data!==undefined)this.results.set(c.id,{expiry:Date.now()+60000,data});console.log(JSON.stringify({event:'command_finished',action:c.action,status,latency_ms:Date.now()-c.created}))}
  failPending(code,generation){const rows=this.sql.exec("SELECT * FROM commands WHERE status IN ('dispatched','delivered')").toArray();for(const c of rows)if(!generation||c.generation===generation)this.finish(c,'failed',code)}
- async webSocketMessage(ws,raw){this.messageQueue=this.messageQueue.then(()=>this.handleMessage(ws,raw));return this.messageQueue}
+ async webSocketMessage(ws,raw){
+  const pending=this.messageQueue.then(()=>this.handleMessage(ws,raw));
+  // Surface this event's failure, but never let one transient storage/alarm
+  // rejection poison every later heartbeat, result and reconnect hello.
+  this.messageQueue=pending.catch(()=>{});
+  return pending;
+ }
  async handleMessage(ws,raw){try{if(typeof raw!=='string'||new TextEncoder().encode(raw).length>65536)throw new Failure('invalid_message');const m=validate('DeviceMessage',JSON.parse(raw));const a=ws.deserializeAttachment();
   if(!a?.authenticated){if(m.type!=='hello'||Date.now()-a.connected>5000)throw new Failure('invalid_message');const token=await this.env.DB.prepare('SELECT tokens.device_id,devices.user_id FROM tokens JOIN devices ON devices.id=tokens.device_id WHERE token_hash=? AND tokens.revoked_at IS NULL AND devices.revoked_at IS NULL AND devices.user_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM deleting WHERE user_id=devices.user_id)').bind(await hash(m.device_token)).first();
    if(!token||token.device_id!==this.did()||this.get('revoked')==='1'||ws.readyState!==1){ws.close(4003,'device_token_revoked');return}

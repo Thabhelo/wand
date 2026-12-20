@@ -62,6 +62,9 @@ import MacBridgeCore
             try explainAutomation(app.1)
             try appleScript("tell application id \"" + app.0 + "\" to " + verb)
         case "get_state":
+            async let playback = NowPlayingReader.read()
+            async let audio = AudioStatus.readBounded()
+            async let system = SystemStatus.readBounded()
             let apps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.compactMap(\.localizedName).map { String($0.prefix(160)) }.filter { !$0.isEmpty }.prefix(512)
             var battery: JSON = .null
             if let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(), let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] {
@@ -71,8 +74,10 @@ import MacBridgeCore
                     }
                 }
             }
-            return .object(["screen_locked": .bool(false), "frontmost_app": NSWorkspace.shared.frontmostApplication?.localizedName.map { JSON.string(String($0.prefix(160))) } ?? .null,
-                            "now_playing": await NowPlayingReader.read(), "battery": battery, "running_apps": .array(apps.map(JSON.string)), "system": SystemStatus.read(), "audio": AudioStatus.read()])
+            var state: [String: JSON] = ["screen_locked": .bool(false), "frontmost_app": NSWorkspace.shared.frontmostApplication?.localizedName.map { JSON.string(String($0.prefix(160))) } ?? .null,
+                            "now_playing": await playback, "battery": battery, "running_apps": .array(apps.map(JSON.string)), "audio": await audio]
+            if let details = await system { state["system"] = details }
+            return .object(state)
         case "lock_screen": return try await SystemActions.lock()
         case "close_browser_tabs":
             if params["browser"]?.string == "chrome" { return try await SystemActions.chromeCleanup(keepPinned: params["keep_pinned"] != .bool(false)) }

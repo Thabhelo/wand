@@ -4,6 +4,10 @@ import MacBridgeCore
 
 /// Small on-demand health snapshot. No identifiers, network addresses or file names.
 public enum SystemStatus {
+    private static let reader = BoundedRead<JSON>()
+    public static func readBounded() async -> JSON? {
+        await reader.read(timeout: .seconds(2)) { read() }
+    }
     static func boundedUsage(total: UInt64, active: UInt64, wired: UInt64, compressed: UInt64, pageSize: UInt64) -> UInt64 {
         let pages = active.addingReportingOverflow(wired)
         let combined = pages.partialValue.addingReportingOverflow(compressed)

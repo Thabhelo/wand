@@ -220,6 +220,13 @@ import MacBridgeNative
     func send(_ value: JSON) async throws {
         try validator.validate("DeviceMessage", value)
         guard let socket else { throw ContractError(code: "device_offline") }
+        // A half-open network can leave send suspended indefinitely. Cancel only
+        // this socket so the reconnect loop recovers without replaying commands.
+        let timeout = Task {
+            do { try await Task.sleep(for: .seconds(10)) } catch { return }
+            socket.cancel(with: .goingAway, reason: nil)
+        }
+        defer { timeout.cancel() }
         try await socket.send(.string(String(decoding: try value.data(), as: UTF8.self)))
     }
     func connected(_ captured: UInt64) async throws {

@@ -111,3 +111,18 @@ it('keeps timeout and generation fencing correct while scanning only pending com
  expect(result.completed).toBe(COMPLETED_COUNT);
  console.info('Pending lifecycle rows read:',{alarm:result.alarmReads,failure:result.failureReads});
 });
+
+it('processes the next socket message after a previous handler rejects',async()=>{
+ const stub=env.DEVICES.getByName(crypto.randomUUID());
+ const result=await runInDurableObject(stub,async instance=>{
+  const original=instance.handleMessage;const processed=[];
+  instance.handleMessage=async (_ws,raw)=>{if(raw==='storage-failure')throw Error('transient storage failure');processed.push(raw)};
+  try{
+   await expect(instance.webSocketMessage(null,'storage-failure')).rejects.toThrow('transient storage failure');
+   await instance.webSocketMessage(null,'heartbeat');
+   await instance.webSocketMessage(null,'result');
+   return processed;
+  }finally{instance.handleMessage=original}
+ });
+ expect(result).toEqual(['heartbeat','result']);
+});

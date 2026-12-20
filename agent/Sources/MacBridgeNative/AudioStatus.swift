@@ -1,7 +1,11 @@
 import AppKit
 import MacBridgeCore
 
-@MainActor enum AudioStatus {
+enum AudioStatus {
+    private static let reader = BoundedRead<JSON>()
+    static func readBounded() async -> JSON {
+        await reader.read(timeout: .seconds(2)) { read() } ?? .null
+    }
     static func read() -> JSON {
         // Standard Additions reads the same output settings used by set_volume.
         // No app is launched and no Automation permission is requested.
