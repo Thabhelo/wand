@@ -105,3 +105,13 @@ it('retries a provider failure a few times and then gives up for the episode',as
  s=await state(p.stub);expect(calls).toBe(3);expect(s.notified).toBe('1');
  await fire(p.stub);expect(calls).toBe(3);
 });
+
+it('does not send a stale offline notice when the Mac reconnects during owner lookup',async()=>{
+ const p=await pair(),{ws}=await connect(p);await goOffline(p,ws);await elapse(p.stub,OFFLINE_NOTICE_MS+1000);await mailbox(p.stub);
+ await runInDurableObject(p.stub,async o=>{
+  const original=o.env.DB;
+  o.env.DB={prepare:()=>({bind:()=>({first:async()=>{o.clearOffline();return {email:'alice@example.com',name:'Test Mac'}}})})};
+  try{await o.notifyOffline(Date.now())}finally{o.env.DB=original}
+ });
+ expect(sent).toHaveLength(0);
+});

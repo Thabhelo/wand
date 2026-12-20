@@ -14,7 +14,9 @@ it('writes the subject, body and footer in the dashboard voice',()=>{
  const m=offlineEmail({...notice,now:seen+6*3600000});
  expect(m.subject).toBe('Wand on Office Mac has been offline since 7 November 2026 at 00:54 UTC');
  expect(m.text).toContain('last seen on 7 November 2026 at 00:54 UTC, about 6 hours ago');
- expect(m.text).toContain('Commands from your phone or from Muse will fail until Wand is opened on that Mac');
+ expect(m.text).toContain('It may be asleep, disconnected from the internet, or Wand may have stopped.');
+ expect(m.text).toContain('Wake the Mac, check its internet connection');
+ expect(m.text).not.toContain('will fail until Wand is opened');
  expect(m.text).toContain('once per outage');
  expect(m.text).toContain('You receive this because owner@example.com owns this Mac in Wand. Disconnect the Mac at https://app.getwand.app to stop these.');
  expect(m.html).toContain('<a href="https://app.getwand.app"');

@@ -22,7 +22,7 @@ export function offlineEmail({to,deviceName,lastSeen,now=Date.now()}){
  const subject=`Wand on ${deviceName} has been offline since ${when}`;
  const lines=[
   `Wand on ${deviceName} was last seen on ${when}, ${ago}, and has been offline since then.`,
-  `Commands from your phone or from Muse will fail until Wand is opened on that Mac again.`,
+  `Remote commands are unavailable while this Mac is offline. It may be asleep, disconnected from the internet, or Wand may have stopped. Wake the Mac, check its internet connection, and make sure Wand is running.`,
   `We send this once per outage, so you will not hear more about this one.`,
   `You receive this because ${to} owns this Mac in Wand. Disconnect the Mac at ${DASHBOARD_URL} to stop these.`
  ];

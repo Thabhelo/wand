@@ -27,9 +27,11 @@ export class Device extends DurableObject{
  markOffline(generation){if(!generation||generation!==this.get('generation')||this.get('offline_since'))return;const now=Date.now();this.put('offline_since',now);this.put('offline_notify_at',now+OFFLINE_NOTICE_MS);this.put('offline_attempts',0);this.sql.exec("DELETE FROM meta WHERE k='offline_notified'")}
  clearOffline(){this.sql.exec("DELETE FROM meta WHERE k IN ('offline_since','offline_notify_at','offline_notified','offline_attempts')")}
  offlineDeadline(){const at=Number(this.get('offline_notify_at'));return at&&this.get('offline_notified')!=='1'&&this.get('revoked')!=='1'?at:null}
- async notifyOffline(now){if(this.isOnline()||this.get('revoked')==='1'){this.clearOffline();return}
+ async notifyOffline(now){const episode=this.get('offline_since');if(this.isOnline()||this.get('revoked')==='1'){this.clearOffline();return}
   // The registry decides whether this Mac still has an owner to tell; revoked, deleting and unclaimed devices never produce mail.
   const owner=await this.env.DB.prepare('SELECT devices.name,users.email FROM devices LEFT JOIN users ON users.user_id=devices.user_id WHERE devices.id=? AND devices.revoked_at IS NULL AND devices.user_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM deleting WHERE user_id=devices.user_id)').bind(this.did()).first();
+  // Owner lookup yields: a fresh hello or revocation may end this outage meanwhile.
+  if(this.isOnline()||this.get('revoked')==='1'||this.get('offline_since')!==episode||!this.offlineDeadline())return;
   if(!owner?.email){this.put('offline_notified','1');console.log(JSON.stringify({event:'offline_email_skipped',reason:owner?'no_email':'device_gone'}));return}
   try{await sendOfflineEmail(this.env,{to:owner.email,deviceName:owner.name,lastSeen:this.get('last_seen')||stamp(Number(this.get('offline_since')))});this.put('offline_notified','1')}
   catch{const attempts=Number(this.get('offline_attempts')||0)+1;this.put('offline_attempts',attempts);if(attempts>=3)this.put('offline_notified','1');else this.put('offline_notify_at',now+900000);console.error(JSON.stringify({event:'offline_email_failed',attempts}))}}
